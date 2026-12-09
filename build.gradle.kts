@@ -9,7 +9,7 @@ plugins {
 }
 buildscript {
     repositories.mavenCentral()
-    dependencies.classpath("top.mrxiaom:LibrariesResolver-Gradle:1.8.0")
+    dependencies.classpath("top.mrxiaom:LibrariesResolver-Gradle:1.8.3")
 }
 
 var isRelease = gradle.startParameter.taskNames.run {
@@ -93,7 +93,7 @@ dependencies {
     )))
 
     // Shadow Dependency
-    implementation("de.tr7zw:item-nbt-api:2.16.1")
+    implementation("de.tr7zw:item-nbt-api:2.16.2")
     implementation("com.github.technicallycoded:FoliaLib:0.4.4") { isTransitive = false }
     implementation(base.depend.EvalEx)
     implementation(base.resolver.lite)
