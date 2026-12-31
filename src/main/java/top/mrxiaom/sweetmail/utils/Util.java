@@ -243,7 +243,7 @@ public class Util {
 
     public static String getPlayerName(String s) {
         if (SweetMail.getInstance().isOnlineMode()) {
-            OfflinePlayer offline = getOfflinePlayer(s).orElse(null);
+            OfflinePlayer offline = getOfflinePlayerByNameOrUUID(s).orElse(null);
             return offline == null || offline.getName() == null ? s : offline.getName();
         }
         return s;
@@ -275,14 +275,27 @@ public class Util {
         }
     }
 
+    @Nullable
+    public static UUID parseUUID(@Nullable String s) {
+        if (s == null) return null;
+        if (s.length() == 32 && s.indexOf('-') < 0) {
+            s = s.substring(0, 8) + "-"
+                    + s.substring(8, 12) + "-"
+                    + s.substring(12, 16) + "-"
+                    + s.substring(16, 20) + "-"
+                    + s.substring(20);
+        }
+        try {
+            return UUID.fromString(s);
+        } catch (IllegalArgumentException ignored) {
+            return null;
+        }
+    }
+
     public static Optional<OfflinePlayer> getOfflinePlayerByNameOrUUID(String s) {
         if (SweetMail.getInstance().isOnlineMode()) {
-            try {
-                UUID uuid = UUID.fromString(s);
-                return getOfflinePlayer(uuid);
-            } catch (IllegalArgumentException e) {
-                return Optional.empty();
-            }
+            UUID uuid = parseUUID(s);
+            return uuid == null ? Optional.empty() : getOfflinePlayer(uuid);
         } else {
             return getOfflinePlayer(s);
         }

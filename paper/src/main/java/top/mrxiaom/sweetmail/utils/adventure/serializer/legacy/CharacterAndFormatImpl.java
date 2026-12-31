@@ -23,7 +23,6 @@
  */
 package top.mrxiaom.sweetmail.utils.adventure.serializer.legacy;
 
-import net.kyori.adventure.internal.Internals;
 import net.kyori.adventure.text.format.TextFormat;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -31,17 +30,16 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-
-import static java.util.Objects.requireNonNull;
+import java.util.Objects;
 
 final class CharacterAndFormatImpl implements CharacterAndFormat {
     private final char character;
-    private final TextFormat format;
+    private final @Nullable TextFormat format;
     private final boolean caseInsensitive;
 
-    CharacterAndFormatImpl(final char character, final @NotNull TextFormat format, final boolean caseInsensitive) {
+    CharacterAndFormatImpl(final char character, final @Nullable TextFormat format, final boolean caseInsensitive) {
         this.character = character;
-        this.format = requireNonNull(format, "format");
+        this.format = format;
         this.caseInsensitive = caseInsensitive;
     }
 
@@ -51,7 +49,7 @@ final class CharacterAndFormatImpl implements CharacterAndFormat {
     }
 
     @Override
-    public @NotNull TextFormat format() {
+    public @Nullable TextFormat format() {
         return this.format;
     }
 
@@ -66,21 +64,25 @@ final class CharacterAndFormatImpl implements CharacterAndFormat {
         if (!(other instanceof CharacterAndFormatImpl)) return false;
         final CharacterAndFormatImpl that = (CharacterAndFormatImpl) other;
         return this.character == that.character
-                && this.format.equals(that.format)
+                && Objects.equals(this.format, that.format)
                 && this.caseInsensitive == that.caseInsensitive;
     }
 
     @Override
     public int hashCode() {
         int result = this.character;
-        result = 31 * result + this.format.hashCode();
+        result = 31 * result + Objects.hashCode(this.format);
         result = 31 * result + Boolean.hashCode(this.caseInsensitive);
         return result;
     }
 
     @Override
     public @NotNull String toString() {
-        return Internals.toString(this);
+        return "CharacterAndFormatImpl{"
+                + "character=" + this.character
+                + ", format=" + this.format
+                + ", caseInsensitive=" + this.caseInsensitive
+                + '}';
     }
 
     static final class Defaults {

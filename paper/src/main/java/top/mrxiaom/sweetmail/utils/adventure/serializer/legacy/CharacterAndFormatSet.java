@@ -24,7 +24,6 @@
 package top.mrxiaom.sweetmail.utils.adventure.serializer.legacy;
 
 import net.kyori.adventure.text.format.TextColor;
-import net.kyori.adventure.text.format.TextFormat;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -32,18 +31,18 @@ import java.util.List;
 
 final class CharacterAndFormatSet {
     static final CharacterAndFormatSet DEFAULT = of(CharacterAndFormat.defaults());
-    final List<TextFormat> formats;
+    final List<Object> formats;
     final List<TextColor> colors;
     final String characters;
 
     static CharacterAndFormatSet of(final List<CharacterAndFormat> pairs) {
         final int size = pairs.size();
         final List<TextColor> colors = new ArrayList<>();
-        final List<TextFormat> formats = new ArrayList<>(size);
+        final List<Object> formats = new ArrayList<>(size);
         final StringBuilder characters = new StringBuilder(size);
         for (final CharacterAndFormat pair : pairs) {
             final char character = pair.character();
-            final TextFormat format = pair.format();
+            final Object format = pair.format() != null ? pair.format() : Reset.INSTANCE;
             final boolean formatIsTextColor = format instanceof TextColor;
 
             // First, add the "standard" character.
@@ -79,7 +78,7 @@ final class CharacterAndFormatSet {
         return new CharacterAndFormatSet(Collections.unmodifiableList(formats), Collections.unmodifiableList(colors), characters.toString());
     }
 
-    CharacterAndFormatSet(final List<TextFormat> formats, final List<TextColor> colors, final String characters) {
+    CharacterAndFormatSet(final List<Object> formats, final List<TextColor> colors, final String characters) {
         this.formats = formats;
         this.colors = colors;
         this.characters = characters;

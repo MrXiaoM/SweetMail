@@ -434,8 +434,11 @@ public class MenuInBoxConfig extends AbstractMenuConfig<MenuInBoxConfig.Gui> {
                             return;
                         }
                         // 左键 查看正文
-                        plugin.getBookImpl().openBook(player, mail);
-                        loading = false;
+                        try {
+                            plugin.getBookImpl().openBook(player, mail);
+                        } finally {
+                            loading = false;
+                        }
                         return;
                     }
                     if (click.isRightClick()) {

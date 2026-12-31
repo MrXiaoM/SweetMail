@@ -266,11 +266,11 @@ public class CommandMain extends AbstractPluginHolder implements CommandExecutor
                         }
                         pages.add(MiniMessageConvert.miniMessage(String.join("\n", lines)));
                     }
-                    Util.openBook((Player) sender, Book.builder()
-                            .title(Component.text("SweetMail"))
-                            .author(Component.text("SweetMail"))
-                            .pages(pages)
-                            .build());
+                    Util.openBook((Player) sender, Book.book(
+                            Component.text("SweetMail"),
+                            Component.text("SweetMail"),
+                            pages
+                    ));
                 } else {
                     // 通过聊天展示
                     int count = Math.min(16, playersCount);
