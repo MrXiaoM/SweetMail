@@ -1,11 +1,11 @@
 name: Development Build
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "v1" ]
     paths-ignore:
       - '*.md'
   pull_request:
-    branches: [ "main" ]
+    branches: [ "v1" ]
     paths-ignore:
       - '*.md'
   workflow_dispatch:
