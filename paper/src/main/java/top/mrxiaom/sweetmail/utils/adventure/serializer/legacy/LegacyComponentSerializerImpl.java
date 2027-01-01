@@ -23,6 +23,7 @@
  */
 package top.mrxiaom.sweetmail.utils.adventure.serializer.legacy;
 
+import net.kyori.adventure.builder.AbstractBuilder;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.TextReplacementConfig;
@@ -124,11 +125,11 @@ final class LegacyComponentSerializerImpl implements LegacyComponentSerializer {
         }
     }
 
-    private static boolean isHexTextColor(final TextFormat format) {
+    private static boolean isHexTextColor(final Object format) {
         return format instanceof TextColor && !(format instanceof NamedTextColor);
     }
 
-    private @Nullable String toLegacyCode(TextFormat format) {
+    private @Nullable String toLegacyCode(Object format) {
         if (isHexTextColor(format)) {
             final TextColor color = (TextColor) format;
             if (this.hexColours) {
@@ -160,11 +161,15 @@ final class LegacyComponentSerializerImpl implements LegacyComponentSerializer {
         return Character.toString(this.formats.characters.charAt(index));
     }
 
+    private static TextComponent buildText(final TextComponent.Builder builder) {
+        return ((AbstractBuilder<TextComponent>) builder).build();
+    }
+
     private TextComponent extractUrl(final TextComponent component) {
         if (this.urlReplacementConfig == null) return component;
         final Component newComponent = component.replaceText(this.urlReplacementConfig);
         if (newComponent instanceof TextComponent) return (TextComponent) newComponent;
-        return Component.text().append(newComponent).build();
+        return buildText(Component.text().append(newComponent));
     }
 
     @Override
@@ -187,11 +192,11 @@ final class LegacyComponentSerializerImpl implements LegacyComponentSerializer {
                 if (from != pos) {
                     if (current != null) {
                         if (reset) {
-                            parts.add(current.build());
+                            parts.add(buildText(current));
                             reset = false;
                             current = Component.text();
                         } else {
-                            current = Component.text().append(current.build());
+                            current = Component.text().append(buildText(current));
                         }
                     } else {
                         current = Component.text();
@@ -218,7 +223,7 @@ final class LegacyComponentSerializerImpl implements LegacyComponentSerializer {
         } while (next != -1);
 
         if (current != null) {
-            parts.add(current.build());
+            parts.add(buildText(current));
         }
 
         final String remaining = pos > 0 ? input.substring(0, pos) : "";
@@ -226,7 +231,7 @@ final class LegacyComponentSerializerImpl implements LegacyComponentSerializer {
             return this.extractUrl(parts.get(0));
         } else {
             Collections.reverse(parts);
-            return this.extractUrl(Component.text().content(remaining).append(parts).build());
+            return this.extractUrl(buildText(Component.text().content(remaining).append(parts)));
         }
     }
 
@@ -237,7 +242,7 @@ final class LegacyComponentSerializerImpl implements LegacyComponentSerializer {
         return state.toString();
     }
 
-    private static boolean applyFormat(final @NotNull TextComponent.Builder builder, final @NotNull TextFormat format) {
+    private static boolean applyFormat(final @NotNull TextComponent.Builder builder, final @NotNull Object format) {
         if (format instanceof TextColor) {
             builder.colorIfAbsent((TextColor) format);
             return true;
@@ -254,7 +259,7 @@ final class LegacyComponentSerializerImpl implements LegacyComponentSerializer {
     private final class Cereal implements FlattenerListener {
         private final StringBuilder sb = new StringBuilder();
         private final StyleState style = new StyleState();
-        private @Nullable TextFormat lastWritten;
+        private @Nullable Object lastWritten;
         private StyleState[] styles = new StyleState[8];
         private int head = -1;
 
@@ -298,7 +303,7 @@ final class LegacyComponentSerializerImpl implements LegacyComponentSerializer {
             }
         }
 
-        void append(final @NotNull TextFormat format) {
+        void append(final @NotNull Object format) {
             if (this.lastWritten != format) {
                 final String legacyCode = LegacyComponentSerializerImpl.this.toLegacyCode(format);
                 if (legacyCode == null) {
@@ -514,9 +519,9 @@ final class LegacyComponentSerializerImpl implements LegacyComponentSerializer {
 
     static final class DecodedFormat {
         final FormatCodeType encodedFormat;
-        final TextFormat format;
+        final Object format;
 
-        private DecodedFormat(final FormatCodeType encodedFormat, final TextFormat format) {
+        private DecodedFormat(final FormatCodeType encodedFormat, final Object format) {
             if (format == null) {
                 throw new IllegalStateException("No format found");
             }

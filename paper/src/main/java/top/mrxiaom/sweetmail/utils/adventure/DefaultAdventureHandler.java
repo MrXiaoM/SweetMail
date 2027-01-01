@@ -154,7 +154,7 @@ public class DefaultAdventureHandler implements IAdventureHandler, Listener {
             text.appendNewline();
             text.append(miniMessage(miniMessage, list.get(i)));
         }
-        return text.build();
+        return text.asComponent();
     }
 
     @Override

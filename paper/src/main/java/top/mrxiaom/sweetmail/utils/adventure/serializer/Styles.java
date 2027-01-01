@@ -107,7 +107,23 @@ public enum Styles {
                 default:
                     return;
             }
-            String value = event.value();
+            String value;
+            try {
+                ClickEvent.Payload payload = event.payload();
+                if (payload instanceof ClickEvent.Payload.Text) {
+                    value = ((ClickEvent.Payload.Text) payload).value();
+                } else if (payload instanceof ClickEvent.Payload.Int) {
+                    value = String.valueOf(((ClickEvent.Payload.Int) payload).integer());
+                } else {
+                    return;
+                }
+            } catch (LinkageError e) {
+                try {
+                    value = (String) ClickEvent.class.getMethod("value").invoke(event);
+                } catch (ReflectiveOperationException ignored) {
+                    return;
+                }
+            }
             bc.setClickEvent(new net.md_5.bungee.api.chat.ClickEvent(action, value));
         }
     }),

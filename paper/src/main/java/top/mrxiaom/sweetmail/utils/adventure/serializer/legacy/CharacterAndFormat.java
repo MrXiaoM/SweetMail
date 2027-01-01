@@ -26,14 +26,12 @@ package top.mrxiaom.sweetmail.utils.adventure.serializer.legacy;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.format.TextFormat;
-import net.kyori.examination.Examinable;
-import net.kyori.examination.ExaminableProperty;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.List;
-import java.util.stream.Stream;
 
 /**
  * A combination of a {@code character}, a {@link TextFormat}, and if the character is {@link #caseInsensitive()}.
@@ -41,7 +39,7 @@ import java.util.stream.Stream;
  * @since 4.14.0
  */
 @ApiStatus.NonExtendable
-public interface CharacterAndFormat extends Examinable {
+public interface CharacterAndFormat {
     /**
      * Character and format pair representing {@link NamedTextColor#BLACK}.
      *
@@ -175,7 +173,7 @@ public interface CharacterAndFormat extends Examinable {
      *
      * @since 4.14.0
      */
-    CharacterAndFormat RESET = characterAndFormat('r', Reset.INSTANCE, true);
+    CharacterAndFormat RESET = new CharacterAndFormatImpl('r', null, true);
 
     /**
      * Creates a new combination of a case-sensitive {@code character} and a {@link TextFormat}.
@@ -185,7 +183,7 @@ public interface CharacterAndFormat extends Examinable {
      * @return a new character and format instance.
      * @since 4.14.0
      */
-    static @NotNull CharacterAndFormat characterAndFormat(final char character, final @NotNull TextFormat format) {
+    static @NotNull CharacterAndFormat characterAndFormat(final char character, final @Nullable TextFormat format) {
         return characterAndFormat(character, format, false);
     }
 
@@ -198,7 +196,7 @@ public interface CharacterAndFormat extends Examinable {
      * @return a new character and format instance.
      * @since 4.17.0
      */
-    static @NotNull CharacterAndFormat characterAndFormat(final char character, final @NotNull TextFormat format, final boolean caseInsensitive) {
+    static @NotNull CharacterAndFormat characterAndFormat(final char character, final @Nullable TextFormat format, final boolean caseInsensitive) {
         return new CharacterAndFormatImpl(character, format, caseInsensitive);
     }
 
@@ -227,7 +225,7 @@ public interface CharacterAndFormat extends Examinable {
      * @return the format
      * @since 4.14.0
      */
-    @NotNull TextFormat format();
+    @Nullable TextFormat format();
 
     /**
      * If the {@link #character()} is case-insensitive.
@@ -236,13 +234,4 @@ public interface CharacterAndFormat extends Examinable {
      * @since 4.17.0
      */
     boolean caseInsensitive();
-
-    @Override
-    default @NotNull Stream<? extends ExaminableProperty> examinableProperties() {
-        return Stream.of(
-                ExaminableProperty.of("character", this.character()),
-                ExaminableProperty.of("format", this.format()),
-                ExaminableProperty.of("caseInsensitive", this.caseInsensitive())
-        );
-    }
 }
